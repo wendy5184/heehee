@@ -16,6 +16,7 @@ function onOpen() {
     .addSeparator()
     .addItem('🧪 測試 OpenAI API',           'menuTestOpenAI')
     .addItem('🧪 測試 Google Business Profile API', 'menuTestGBP')
+    .addItem('🎭 測試 Mock AI',               'menuTestMockAI')
     .addSeparator()
     .addItem('⚙️ 初始化工作表',              'setupSheets')
     .toUi();
@@ -211,6 +212,50 @@ function menuTestGBP() {
       ui.ButtonSet.OK
     );
   });
+}
+
+function menuTestMockAI() {
+  const ui = SpreadsheetApp.getUi();
+  if (getSettingValue('MOCK_AI_ENABLED') !== 'TRUE') {
+    showError(
+      'MOCK_AI_ENABLED 目前不是 TRUE。\n\n' +
+      '請先到 Settings 工作表將 MOCK_AI_ENABLED 的值改為 TRUE，再重新執行。'
+    );
+    return;
+  }
+
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getName() === CONFIG.SHEET_REVIEWS) {
+    const rows = _getSelectedReviewRows(sheet);
+    if (rows.length > 0) {
+      let success = 0;
+      rows.forEach(({ reviewId }) => {
+        try { classifyAndGenerateDraft(reviewId); success++; } catch (_) {}
+      });
+      ui.alert(
+        '🎭 Mock AI 測試完成',
+        `已對 ${success} 筆評論寫入固定 Mock 結果：\n\n` +
+        `ai_category  : 服務體驗\n` +
+        `ai_risk_level: low\n` +
+        `ai_summary   : 這是測試用摘要\n` +
+        `ai_reply_draft: 您好，謝謝您的回饋，我們會將您的意見提供給門市團隊參考並持續改善。`,
+        ui.ButtonSet.OK
+      );
+      return;
+    }
+  }
+
+  // No review selected — just show what Mock mode returns
+  ui.alert(
+    '🎭 Mock AI 模式已啟用',
+    'MOCK_AI_ENABLED = TRUE，呼叫 AI 時將略過 OpenAI API，固定回傳：\n\n' +
+    'ai_category  : 服務體驗\n' +
+    'ai_risk_level: low\n' +
+    'ai_summary   : 這是測試用摘要\n' +
+    'ai_reply_draft: 您好，謝謝您的回饋，我們會將您的意見提供給門市團隊參考並持續改善。\n\n' +
+    '切換到 Reviews 工作表並選取評論列，再執行此選單可直接寫入 Mock 結果。',
+    ui.ButtonSet.OK
+  );
 }
 
 // ---------------------------------------------------------------------------

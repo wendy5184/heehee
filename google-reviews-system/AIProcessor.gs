@@ -8,7 +8,21 @@
 //   Output: { ai_category, ai_risk_level, ai_summary }
 // ---------------------------------------------------------------------------
 
+// Fixed mock values returned when MOCK_AI_ENABLED = TRUE in Settings sheet
+const MOCK_CLASSIFICATION = {
+  ai_category:  '服務體驗',
+  ai_risk_level: 'low',
+  ai_summary:   '這是測試用摘要',
+};
+const MOCK_DRAFT = '您好，謝謝您的回饋，我們會將您的意見提供給門市團隊參考並持續改善。';
+
+function _isMockEnabled() {
+  return getSettingValue('MOCK_AI_ENABLED') === 'TRUE';
+}
+
 function classifyReviewWithAI(reviewRowData) {
+  if (_isMockEnabled()) return Object.assign({}, MOCK_CLASSIFICATION);
+
   const apiKey = _getApiKey();
   const comment = String(reviewRowData[REVIEWS_COLS.COMMENT] || '');
 
@@ -58,6 +72,14 @@ ai_summary → 30 字以內繁體中文摘要
 
 function generateReplyDraft(reviewId) {
   const { sheet, rowIndex, rowData } = _getReviewRowByIdOrThrow(reviewId);
+
+  if (_isMockEnabled()) {
+    sheet.getRange(rowIndex, REVIEWS_COLS.AI_REPLY_DRAFT + 1).setValue(MOCK_DRAFT);
+    sheet.getRange(rowIndex, REVIEWS_COLS.STATUS + 1).setValue('ai_drafted');
+    logAction('GENERATE_DRAFT', rowData[REVIEWS_COLS.STORE_ID], reviewId, 'success',
+      '[MOCK] 草稿完成');
+    return MOCK_DRAFT;
+  }
 
   const apiKey       = _getApiKey();
   const storeId      = rowData[REVIEWS_COLS.STORE_ID];

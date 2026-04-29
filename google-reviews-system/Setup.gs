@@ -183,6 +183,7 @@ function _setupSettingsSheet(ss) {
       ['AUTO_REPLY_LOW_RISK', 'FALSE',                                 '低風險評論是否自動發佈（需同時開啟分店 auto_reply_enabled）'],
       ['NOTIFICATION_ENABLED','TRUE',                                  '是否啟用 Email 通知'],
       ['HIGH_RISK_KEYWORDS',  '食安,中毒,受傷,法律,告,律師,媒體,記者,個資,不實', '高風險關鍵字，逗號分隔'],
+      ['MOCK_AI_ENABLED',     'TRUE',                                          '測試模式：TRUE = 不呼叫 OpenAI，回傳固定結果；正式上線前請改為 FALSE'],
     ];
     sheet.getRange(2, 1, settings.length, headers.length).setValues(settings);
   }
