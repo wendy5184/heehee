@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Client {
+  id             String      @id @default(cuid())
+  name           String
+  primaryDomain  String
+  allowedDomains String      @default("[]") // JSON-encoded string array
+  note           String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  searchRuns     SearchRun[]
+}
+
+model SearchRun {
+  id                      String         @id @default(cuid())
+  clientId                String
+  keyword                 String
+  platform                String         // "google" | "yahoo"
+  searchedAt              DateTime       @default(now())
+  status                  String         @default("pending") // "pending" | "running" | "completed" | "failed"
+  screenshotPath          String?
+  annotatedScreenshotPath String?
+  rawJsonPath             String?
+  csvPath                 String?
+  pdfPath                 String?
+  hasClientMatch          Boolean        @default(false)
+  firstMatchRank          Int?
+  errorMessage            String?
+  driveScreenshotUrl      String?
+  driveReportFolderId     String?
+  createdAt               DateTime       @default(now())
+  updatedAt               DateTime       @updatedAt
+  client                  Client         @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  results                 SearchResult[]
+}
+
+model SearchResult {
+  id            String    @id @default(cuid())
+  runId         String
+  rank          Int
+  title         String
+  url           String
+  domain        String
+  resultType    String    @default("organic") // "organic" | "ad" | "featured"
+  isAd          Boolean   @default(false)
+  isClientMatch Boolean   @default(false)
+  rawText       String?
+  run           SearchRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+}
